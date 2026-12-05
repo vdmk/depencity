@@ -300,19 +300,6 @@
       "target": "__module__.__binding_finally_raises__#5"
     },
     {
-      "access": "read",
-      "callable_read_count": 0,
-      "count": 1,
-      "edge_type": "data",
-      "is_call_argument": false,
-      "is_callable_read": false,
-      "is_callee": true,
-      "is_variable_read": true,
-      "read_contribution_count": 1,
-      "source": "finally_raises",
-      "target": "main.__call_finally_raises_10__#8"
-    },
-    {
       "access": null,
       "callable_read_count": 0,
       "count": 1,
@@ -337,6 +324,19 @@
       "read_contribution_count": 0,
       "source": "finally_raises.__binding_value__#4",
       "target": "finally_raises.value#0"
+    },
+    {
+      "access": "read",
+      "callable_read_count": 1,
+      "count": 1,
+      "edge_type": "data",
+      "is_call_argument": false,
+      "is_callable_read": true,
+      "is_callee": true,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "finally_raises.__raise_3__#3",
+      "target": "main.__call_finally_raises_10__#8"
     },
     {
       "access": "read",
@@ -651,19 +651,6 @@
       "target": "__module__.__binding_raises__#4"
     },
     {
-      "access": "read",
-      "callable_read_count": 0,
-      "count": 1,
-      "edge_type": "data",
-      "is_call_argument": false,
-      "is_callable_read": false,
-      "is_callee": true,
-      "is_variable_read": true,
-      "read_contribution_count": 1,
-      "source": "raises",
-      "target": "main.__call_raises_9__#7"
-    },
-    {
       "access": null,
       "callable_read_count": 0,
       "count": 1,
@@ -675,6 +662,19 @@
       "read_contribution_count": 0,
       "source": "raises.__binding_error__#2",
       "target": "raises.error#0"
+    },
+    {
+      "access": "read",
+      "callable_read_count": 1,
+      "count": 1,
+      "edge_type": "data",
+      "is_call_argument": false,
+      "is_callable_read": true,
+      "is_callee": true,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "raises.__raise_2__#1",
+      "target": "main.__call_raises_9__#7"
     },
     {
       "access": "read",
@@ -1266,7 +1266,7 @@
       "access": null,
       "dependencies": [
         "main.error#2",
-        "raises"
+        "raises.__raise_2__#1"
       ],
       "display_name": "raises()",
       "id": "main.__call_raises_9__#7",
@@ -1281,7 +1281,7 @@
     {
       "access": null,
       "dependencies": [
-        "finally_raises",
+        "finally_raises.__raise_3__#3",
         "main.error#2",
         "main.value#1"
       ],

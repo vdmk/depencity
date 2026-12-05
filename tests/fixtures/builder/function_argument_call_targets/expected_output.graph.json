@@ -281,6 +281,45 @@
       "is_call_argument": false,
       "is_callable_read": false,
       "is_callee": true,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "abort.__raise_8__#2",
+      "target": "__module__.__call_abort_alias_10__#6"
+    },
+    {
+      "access": "read",
+      "callable_read_count": 0,
+      "count": 1,
+      "edge_type": "data",
+      "is_call_argument": false,
+      "is_callable_read": false,
+      "is_callee": true,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "abort.__raise_8__#2",
+      "target": "__module__.__call_abort_alias_11__#7"
+    },
+    {
+      "access": "read",
+      "callable_read_count": 0,
+      "count": 1,
+      "edge_type": "data",
+      "is_call_argument": false,
+      "is_callable_read": false,
+      "is_callee": true,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "abort.__raise_8__#2",
+      "target": "__module__.__call_abort_alias_9__#5"
+    },
+    {
+      "access": "read",
+      "callable_read_count": 0,
+      "count": 1,
+      "edge_type": "data",
+      "is_call_argument": false,
+      "is_callable_read": false,
+      "is_callee": true,
       "is_variable_read": true,
       "read_contribution_count": 1,
       "source": "builtins.RuntimeError#0",
@@ -823,7 +862,8 @@
       "access": null,
       "dependencies": [
         "__module__.abort_alias#4",
-        "abort"
+        "abort",
+        "abort.__raise_8__#2"
       ],
       "display_name": "abort_alias()",
       "id": "__module__.__call_abort_alias_9__#5",
@@ -839,7 +879,8 @@
       "access": null,
       "dependencies": [
         "__module__.abort_alias#4",
-        "abort"
+        "abort",
+        "abort.__raise_8__#2"
       ],
       "display_name": "abort_alias()",
       "id": "__module__.__call_abort_alias_10__#6",
@@ -855,7 +896,8 @@
       "access": null,
       "dependencies": [
         "Consumer",
-        "__module__.abort_alias#4"
+        "__module__.abort_alias#4",
+        "abort.__raise_8__#2"
       ],
       "display_name": "abort_alias()",
       "id": "__module__.__call_abort_alias_11__#7",

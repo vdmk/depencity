@@ -195,7 +195,8 @@ steps. An edge's occurrence `count` does not multiply paths.
 
 `graph.paths.data.count` sums dependency-path counts at every named data
 endpoint, including intermediate values. Named endpoints include nodes with a
-binding name, return-result nodes, and comprehension-result nodes. Path
+binding name, return-result nodes, explicit exceptional callable outputs, and
+comprehension-result nodes. Path
 traversal excludes structural `binding` nodes. A shared path prefix contributes
 at each endpoint it reaches.
 

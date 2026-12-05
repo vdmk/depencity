@@ -97,12 +97,17 @@ Supported:
   Body fallthrough guards do not gate dispatch or `finally`. Plain `try`/`finally`
   restores them afterward; handled `try` and `with` do not propagate them outward.
 - Direct `return` and `raise` establish an exit.
+- Explicit raises in functions can supply exceptional callable outputs. Raises
+  inside a protected `try` body feed local dispatch. Raises in handlers can
+  supply callable outputs. Handler type matching and implicit exceptions across
+  function boundaries are outside this model.
 - Assertion tests gate subsequent operations; handled `try` and `with` contain those guards.
-- Returns after a structurally established exit remain source operations, but do not supply callable outputs.
+- Returns and raises after a structurally established exit remain source
+  operations, but do not supply callable outputs.
 - Try-else suites inherit body fallthrough guards; structurally unreachable else returns do not supply callable outputs.
   Else reads exclude handler writes and use completed body assignments.
 - An `if` establishes an exit when both branches exit.
-- A structurally established exit in `finally` replaces earlier return outputs.
+- A structurally established exit in `finally` replaces pending return and raise outputs.
 - A return inside a single `with` with no target or a simple name target,
   when its body passes conservative syntax checks, such as `return 1`.
 - Uncertain exits preserve possible return outputs.

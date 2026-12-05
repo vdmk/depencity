@@ -661,6 +661,10 @@ class ScopeBuilder(ast.NodeVisitor):
             body_dependencies.append(record.reference)
         exception_condition = None
         if node.handlers:
+            self.current.outputs[output_start:] = [
+                output for output in self.current.outputs[output_start:]
+                if output.output_type != OutputType.RAISE
+            ]
             # Dispatch gates type evaluation separately from handler matching.
             exception_condition = self._capture_condition_deps(
                 body_dependencies, span=self._span(node), display_name='exception',
@@ -740,7 +744,7 @@ class ScopeBuilder(ast.NodeVisitor):
             if self._suite_always_exits(node.body):
                 self.current.outputs[else_output_start:] = [
                     output for output in self.current.outputs[else_output_start:]
-                    if output.output_type != OutputType.RETURN
+                    if output.output_type not in (OutputType.RETURN, OutputType.RAISE)
                 ]
         assert node.end_lineno is not None and node.end_col_offset is not None
         type_join = (
@@ -1113,10 +1117,10 @@ class ScopeBuilder(ast.NodeVisitor):
                 ]
             if exited:
                 # Keep written operations and generator identity, but do not
-                # supply an unreachable return value to callers.
+                # supply an unreachable return or raise to callers.
                 self.current.outputs[output_start:] = [
                     output for output in self.current.outputs[output_start:]
-                    if output.output_type != OutputType.RETURN
+                    if output.output_type not in (OutputType.RETURN, OutputType.RAISE)
                 ]
             else:
                 exited = self._suite_always_exits([statement])
@@ -1157,19 +1161,22 @@ class ScopeBuilder(ast.NodeVisitor):
             [expression for expression in (node.exc, node.cause) if expression is not None]
         )
         reference = self._create_fresh_reference('raise')
-        self._append_node(
+        operation = self._append_node(
             NodeRecord(
                 name=reference.description,
                 reference=reference,
                 scope=self.current,
                 kind=NodeKind.OPERATION,
                 operation_type=OperationType.RAISE,
+                output_type=(OutputType.RAISE if self.current.kind == ScopeKind.FUNCTION else None),
                 is_computation=True,
                 inputs=collect_inputs(dependencies, AccessMode.READ),
                 span=self._span(node),
                 display_name=ast.unparse(node),
             )
         )
+        if operation.output_type == OutputType.RAISE:
+            self.current.outputs.append(operation)
 
     def visit_Assert(self, node: ast.Assert):
         condition = self._capture_condition(node.test)

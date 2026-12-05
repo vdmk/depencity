@@ -717,6 +717,19 @@
     },
     {
       "access": "read",
+      "callable_read_count": 0,
+      "count": 1,
+      "edge_type": "data",
+      "is_call_argument": false,
+      "is_callable_read": true,
+      "is_callee": true,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "delegate_before_final_raise.__raise_10__#3",
+      "target": "main.__call_delegate_before_final_raise_26__#4"
+    },
+    {
+      "access": "read",
       "callable_read_count": 1,
       "count": 1,
       "edge_type": "data",
@@ -2674,6 +2687,7 @@
     {
       "access": null,
       "dependencies": [
+        "delegate_before_final_raise.__raise_10__#3",
         "delegate_before_final_raise.__yield_8__#1",
         "main.value#0"
       ],

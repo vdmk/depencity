@@ -15,3 +15,13 @@ def values(value):
 
 def consume():
     return values(1)
+
+
+def validate(value, failure):
+    if value is None:
+        raise failure
+    return value
+
+
+def main(value, failure):
+    return validate(value, failure)

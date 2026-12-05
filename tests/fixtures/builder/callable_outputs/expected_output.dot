@@ -16,55 +16,85 @@ digraph {
       n3 [label="caller" shape=box style="rounded,filled" fillcolor=lightyellow];
       n4 [label="values" shape=box style="rounded,filled" fillcolor=lightyellow];
       n5 [label="consume" shape=box style="rounded,filled" fillcolor=lightyellow];
+      n6 [label="validate" shape=box style="rounded,filled" fillcolor=lightyellow];
+      n7 [label="main" shape=box style="rounded,filled" fillcolor=lightyellow];
 
-      subgraph cluster_n6 {
+      subgraph cluster_n8 {
         label="worker\n(function)";
         style=rounded;
-        n6 [style=invis];
-        n7 [label="value"];
-        n8 [label="discard()" shape=box style=filled fillcolor=lightcyan];
-        n9 [label="__await_1__"];
-        n10 [label="discard_again()" shape=box style=filled fillcolor=lightcyan];
-        n11 [label="__await_3__"];
-        n12 [label="return 1"];
-        n13 [label="discard"];
-        n14 [label="discard_again"];
-        n15 [label="value" shape=box style="rounded,filled" fillcolor=lightyellow];
+        n8 [style=invis];
+        n9 [label="value"];
+        n10 [label="discard()" shape=box style=filled fillcolor=lightcyan];
+        n11 [label="__await_1__"];
+        n12 [label="discard_again()" shape=box style=filled fillcolor=lightcyan];
+        n13 [label="__await_3__"];
+        n14 [label="return 1"];
+        n15 [label="discard"];
+        n16 [label="discard_again"];
+        n17 [label="value" shape=box style="rounded,filled" fillcolor=lightyellow];
       }
 
 
-      subgraph cluster_n16 {
+      subgraph cluster_n18 {
         label="caller\n(function)";
         style=rounded;
-        n16 [style=invis];
-        n17 [label="value"];
-        n18 [label="worker()" shape=box style=filled fillcolor=lightcyan];
-        n19 [label="__await_5__"];
+        n18 [style=invis];
+        n19 [label="value"];
         n20 [label="worker()" shape=box style=filled fillcolor=lightcyan];
-        n21 [label="__await_7__"];
-        n22 [label="return await worker(value)"];
-        n23 [label="value" shape=box style="rounded,filled" fillcolor=lightyellow];
+        n21 [label="__await_5__"];
+        n22 [label="worker()" shape=box style=filled fillcolor=lightcyan];
+        n23 [label="__await_7__"];
+        n24 [label="return await worker(value)"];
+        n25 [label="value" shape=box style="rounded,filled" fillcolor=lightyellow];
       }
 
 
-      subgraph cluster_n24 {
+      subgraph cluster_n26 {
         label="values\n(function)";
         style=rounded;
-        n24 [style=invis];
-        n25 [label="value"];
-        n26 [label="yield value"];
-        n27 [label="yield (received)"];
-        n28 [label="return None (implicit)"];
-        n29 [label="value" shape=box style="rounded,filled" fillcolor=lightyellow];
+        n26 [style=invis];
+        n27 [label="value"];
+        n28 [label="yield value"];
+        n29 [label="yield (received)"];
+        n30 [label="return None (implicit)"];
+        n31 [label="value" shape=box style="rounded,filled" fillcolor=lightyellow];
       }
 
 
-      subgraph cluster_n30 {
+      subgraph cluster_n32 {
         label="consume\n(function)";
         style=rounded;
-        n30 [style=invis];
-        n31 [label="values()" shape=box style=filled fillcolor=lightcyan];
-        n32 [label="return values(1)"];
+        n32 [style=invis];
+        n33 [label="values()" shape=box style=filled fillcolor=lightcyan];
+        n34 [label="return values(1)"];
+      }
+
+
+      subgraph cluster_n35 {
+        label="validate\n(function)";
+        style=rounded;
+        n35 [style=invis];
+        n36 [label="value"];
+        n37 [label="failure"];
+        n38 [label="value is None" shape=box];
+        n39 [label="if value is None" shape=diamond];
+        n40 [label="raise failure" shape=box];
+        n41 [label="return value"];
+        n42 [label="value" shape=box style="rounded,filled" fillcolor=lightyellow];
+        n43 [label="failure" shape=box style="rounded,filled" fillcolor=lightyellow];
+      }
+
+
+      subgraph cluster_n44 {
+        label="main\n(function)";
+        style=rounded;
+        n44 [style=invis];
+        n45 [label="value"];
+        n46 [label="failure"];
+        n47 [label="validate()" shape=box style=filled fillcolor=lightcyan];
+        n48 [label="return validate(value, failure)"];
+        n49 [label="value" shape=box style="rounded,filled" fillcolor=lightyellow];
+        n50 [label="failure" shape=box style="rounded,filled" fillcolor=lightyellow];
       }
 
     }
@@ -72,27 +102,44 @@ digraph {
   }
 
   n10 -> n11 [color=steelblue];
-  n12 -> n18 [color=steelblue];
-  n12 -> n20 [color=steelblue];
-  n13 -> n8 [color=steelblue];
-  n14 -> n10 [color=steelblue];
-  n15 -> n7 [color=gray35 penwidth=2 style=dotted arrowhead=none constraint=false];
-  n16 -> n3 [color=gray35 penwidth=2 style=dotted arrowhead=none constraint=false, ltail=cluster_n16];
-  n17 -> n18 [color=steelblue];
-  n17 -> n20 [color=steelblue];
-  n18 -> n19 [color=steelblue];
+  n12 -> n13 [color=steelblue];
+  n14 -> n20 [color=steelblue];
+  n14 -> n22 [color=steelblue];
+  n15 -> n10 [color=steelblue];
+  n16 -> n12 [color=steelblue];
+  n17 -> n9 [color=gray35 penwidth=2 style=dotted arrowhead=none constraint=false];
+  n18 -> n3 [color=gray35 penwidth=2 style=dotted arrowhead=none constraint=false, ltail=cluster_n18];
+  n19 -> n20 [color=steelblue];
+  n19 -> n22 [color=steelblue];
   n20 -> n21 [color=steelblue];
-  n21 -> n22 [color=steelblue];
-  n23 -> n17 [color=gray35 penwidth=2 style=dotted arrowhead=none constraint=false];
-  n24 -> n4 [color=gray35 penwidth=2 style=dotted arrowhead=none constraint=false, ltail=cluster_n24];
-  n25 -> n26 [color=steelblue];
-  n26 -> n31 [color=steelblue];
-  n28 -> n31 [color=steelblue];
-  n29 -> n25 [color=gray35 penwidth=2 style=dotted arrowhead=none constraint=false];
-  n30 -> n5 [color=gray35 penwidth=2 style=dotted arrowhead=none constraint=false, ltail=cluster_n30];
-  n31 -> n32 [color=steelblue];
-  n6 -> n2 [color=gray35 penwidth=2 style=dotted arrowhead=none constraint=false, ltail=cluster_n6];
-  n7 -> n10 [color=steelblue];
-  n7 -> n8 [color=steelblue];
-  n8 -> n9 [color=steelblue];
+  n22 -> n23 [color=steelblue];
+  n23 -> n24 [color=steelblue];
+  n25 -> n19 [color=gray35 penwidth=2 style=dotted arrowhead=none constraint=false];
+  n26 -> n4 [color=gray35 penwidth=2 style=dotted arrowhead=none constraint=false, ltail=cluster_n26];
+  n27 -> n28 [color=steelblue];
+  n28 -> n33 [color=steelblue];
+  n30 -> n33 [color=steelblue];
+  n31 -> n27 [color=gray35 penwidth=2 style=dotted arrowhead=none constraint=false];
+  n32 -> n5 [color=gray35 penwidth=2 style=dotted arrowhead=none constraint=false, ltail=cluster_n32];
+  n33 -> n34 [color=steelblue];
+  n35 -> n6 [color=gray35 penwidth=2 style=dotted arrowhead=none constraint=false, ltail=cluster_n35];
+  n36 -> n38 [color=steelblue];
+  n36 -> n41 [color=steelblue];
+  n37 -> n40 [color=steelblue];
+  n38 -> n39 [color=steelblue];
+  n39 -> n40 [color=steelblue];
+  n39 -> n41 [color=steelblue];
+  n40 -> n47 [color=steelblue];
+  n41 -> n47 [color=steelblue];
+  n42 -> n36 [color=gray35 penwidth=2 style=dotted arrowhead=none constraint=false];
+  n43 -> n37 [color=gray35 penwidth=2 style=dotted arrowhead=none constraint=false];
+  n44 -> n7 [color=gray35 penwidth=2 style=dotted arrowhead=none constraint=false, ltail=cluster_n44];
+  n45 -> n47 [color=steelblue];
+  n46 -> n47 [color=steelblue];
+  n47 -> n48 [color=steelblue];
+  n49 -> n45 [color=gray35 penwidth=2 style=dotted arrowhead=none constraint=false];
+  n50 -> n46 [color=gray35 penwidth=2 style=dotted arrowhead=none constraint=false];
+  n8 -> n2 [color=gray35 penwidth=2 style=dotted arrowhead=none constraint=false, ltail=cluster_n8];
+  n9 -> n10 [color=steelblue];
+  n9 -> n12 [color=steelblue];
 }

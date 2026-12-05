@@ -1588,15 +1588,15 @@
     },
     {
       "access": "read",
-      "callable_read_count": 0,
+      "callable_read_count": 1,
       "count": 1,
       "edge_type": "data",
       "is_call_argument": false,
-      "is_callable_read": false,
+      "is_callable_read": true,
       "is_callee": true,
-      "is_variable_read": true,
-      "read_contribution_count": 1,
-      "source": "finally_raises",
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "finally_raises.__raise_68__#1",
       "target": "call_finally_cases.__call_finally_raises_83__#8"
     },
     {
@@ -2055,19 +2055,6 @@
       "target": "__module__.__binding_finally_try_star_raises__#14"
     },
     {
-      "access": "read",
-      "callable_read_count": 0,
-      "count": 1,
-      "edge_type": "data",
-      "is_call_argument": false,
-      "is_callable_read": false,
-      "is_callee": true,
-      "is_variable_read": true,
-      "read_contribution_count": 1,
-      "source": "finally_try_star_raises",
-      "target": "call_finally_cases.__call_finally_try_star_raises_78__#3"
-    },
-    {
       "access": null,
       "callable_read_count": 0,
       "count": 1,
@@ -2105,6 +2092,19 @@
       "read_contribution_count": 0,
       "source": "finally_try_star_raises.__cond_62__#3",
       "target": "finally_try_star_raises.__cond_63__#4"
+    },
+    {
+      "access": "read",
+      "callable_read_count": 1,
+      "count": 1,
+      "edge_type": "data",
+      "is_call_argument": false,
+      "is_callable_read": true,
+      "is_callee": true,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "finally_try_star_raises.__raise_64__#5",
+      "target": "call_finally_cases.__call_finally_try_star_raises_78__#3"
     },
     {
       "access": "read",
@@ -7083,7 +7083,7 @@
       "dependencies": [
         "call_finally_cases.failure#17",
         "call_finally_cases.old#16",
-        "finally_try_star_raises"
+        "finally_try_star_raises.__raise_64__#5"
       ],
       "display_name": "finally_try_star_raises()",
       "id": "call_finally_cases.__call_finally_try_star_raises_78__#3",
@@ -7169,7 +7169,7 @@
     {
       "access": null,
       "dependencies": [
-        "finally_raises"
+        "finally_raises.__raise_68__#1"
       ],
       "display_name": "finally_raises()",
       "id": "call_finally_cases.__call_finally_raises_83__#8",

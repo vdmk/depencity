@@ -64,5 +64,6 @@ class AccessMode(str, Enum):
 
 class OutputType(str, Enum):
     RETURN = 'return'
+    RAISE = 'raise'
     YIELD = 'yield'
     RESULT = 'result'

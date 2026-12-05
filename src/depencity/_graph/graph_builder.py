@@ -44,6 +44,7 @@ def lower(records: list[ScopeRecord]) -> Scope:
             scopes[id(record)].parent = scopes[id(record.parent)]
     entities: dict[int, Node | Scope] = dict(scopes)
     for record in records:
+        outputs = set(record.outputs)
         for item in record.nodes:
             entities[id(item)] = Node(
                 name=item.name,
@@ -59,6 +60,7 @@ def lower(records: list[ScopeRecord]) -> Scope:
                 is_named_endpoint=(
                     item.binding is not None
                     or item.output_type == OutputType.RETURN
+                    or (item.output_type == OutputType.RAISE and item in outputs)
                     or (
                         item.output_type == OutputType.RESULT
                         and record.kind == ScopeKind.COMPREHENSION

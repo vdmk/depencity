@@ -709,10 +709,23 @@
       "edge_type": "data",
       "is_call_argument": false,
       "is_callable_read": false,
-      "is_callee": true,
+      "is_callee": false,
       "is_variable_read": true,
       "read_contribution_count": 1,
       "source": "fail",
+      "target": "nonreturning_aliases.first#0"
+    },
+    {
+      "access": "read",
+      "callable_read_count": 1,
+      "count": 1,
+      "edge_type": "data",
+      "is_call_argument": false,
+      "is_callable_read": true,
+      "is_callee": true,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "fail.__raise_13__#0",
       "target": "direct_failure.__call_fail_18__#0"
     },
     {
@@ -722,11 +735,24 @@
       "edge_type": "data",
       "is_call_argument": false,
       "is_callable_read": false,
-      "is_callee": false,
-      "is_variable_read": true,
-      "read_contribution_count": 1,
-      "source": "fail",
-      "target": "nonreturning_aliases.first#0"
+      "is_callee": true,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "fail.__raise_13__#0",
+      "target": "nonreturning_aliases.__call_first_15__#3"
+    },
+    {
+      "access": "read",
+      "callable_read_count": 0,
+      "count": 1,
+      "edge_type": "data",
+      "is_call_argument": false,
+      "is_callable_read": false,
+      "is_callee": true,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "fail.__raise_13__#0",
+      "target": "nonreturning_aliases.__call_second_16__#4"
     },
     {
       "access": "read",
@@ -779,6 +805,19 @@
       "read_contribution_count": 0,
       "source": "fail_with_default.__binding_value__#2",
       "target": "fail_with_default.value#0"
+    },
+    {
+      "access": "read",
+      "callable_read_count": 0,
+      "count": 1,
+      "edge_type": "data",
+      "is_call_argument": false,
+      "is_callable_read": false,
+      "is_callee": true,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "fail_with_default.__raise_14__#1",
+      "target": "nonreturning_aliases.__call_defaulted_17__#5"
     },
     {
       "access": "read",
@@ -2466,6 +2505,7 @@
     {
       "access": null,
       "dependencies": [
+        "fail.__raise_13__#0",
         "nonreturning_aliases.first#0"
       ],
       "display_name": "first()",
@@ -2481,6 +2521,7 @@
     {
       "access": null,
       "dependencies": [
+        "fail.__raise_13__#0",
         "nonreturning_aliases.second#1"
       ],
       "display_name": "second()",
@@ -2496,6 +2537,7 @@
     {
       "access": null,
       "dependencies": [
+        "fail_with_default.__raise_14__#1",
         "nonreturning_aliases.defaulted#2"
       ],
       "display_name": "defaulted()",
@@ -2563,7 +2605,7 @@
     {
       "access": null,
       "dependencies": [
-        "fail"
+        "fail.__raise_13__#0"
       ],
       "display_name": "fail()",
       "id": "direct_failure.__call_fail_18__#0",

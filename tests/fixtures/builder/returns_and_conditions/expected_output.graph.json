@@ -1926,6 +1926,19 @@
     },
     {
       "access": "read",
+      "callable_read_count": 0,
+      "count": 1,
+      "edge_type": "data",
+      "is_call_argument": false,
+      "is_callable_read": true,
+      "is_callee": true,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "guarded_try_else.__raise_83__#7",
+      "target": "return_candidates.__call_guarded_try_else_75__#10"
+    },
+    {
+      "access": "read",
       "callable_read_count": 1,
       "count": 1,
       "edge_type": "data",
@@ -3017,19 +3030,6 @@
       "target": "__module__.__binding_raising_body__#25"
     },
     {
-      "access": "read",
-      "callable_read_count": 0,
-      "count": 1,
-      "edge_type": "data",
-      "is_call_argument": false,
-      "is_callable_read": false,
-      "is_callee": true,
-      "is_variable_read": true,
-      "read_contribution_count": 1,
-      "source": "raising_body",
-      "target": "return_candidates.__call_raising_body_72__#7"
-    },
-    {
       "access": null,
       "callable_read_count": 0,
       "count": 1,
@@ -3054,6 +3054,19 @@
       "read_contribution_count": 0,
       "source": "raising_body.__binding_value__#5",
       "target": "raising_body.value#1"
+    },
+    {
+      "access": "read",
+      "callable_read_count": 1,
+      "count": 1,
+      "edge_type": "data",
+      "is_call_argument": false,
+      "is_callable_read": true,
+      "is_callee": true,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "raising_body.__raise_67__#2",
+      "target": "return_candidates.__call_raising_body_72__#7"
     },
     {
       "access": "read",
@@ -4110,6 +4123,19 @@
     },
     {
       "access": "read",
+      "callable_read_count": 0,
+      "count": 1,
+      "edge_type": "data",
+      "is_call_argument": false,
+      "is_callable_read": true,
+      "is_callee": true,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "returning_try_else.__raise_79__#5",
+      "target": "return_candidates.__call_returning_try_else_74__#9"
+    },
+    {
+      "access": "read",
       "callable_read_count": 1,
       "count": 1,
       "edge_type": "data",
@@ -4822,6 +4848,19 @@
       "read_contribution_count": 0,
       "source": "suppressible_try_else.__cond_86__#6",
       "target": "suppressible_try_else.__raise_87__#7"
+    },
+    {
+      "access": "read",
+      "callable_read_count": 0,
+      "count": 1,
+      "edge_type": "data",
+      "is_call_argument": false,
+      "is_callable_read": true,
+      "is_callee": true,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "suppressible_try_else.__raise_87__#7",
+      "target": "return_candidates.__call_suppressible_try_else_76__#11"
     },
     {
       "access": "read",
@@ -10755,7 +10794,7 @@
     {
       "access": null,
       "dependencies": [
-        "raising_body",
+        "raising_body.__raise_67__#2",
         "return_candidates.failure#3",
         "return_candidates.second#2"
       ],
@@ -10793,6 +10832,7 @@
       "dependencies": [
         "return_candidates.first#1",
         "return_candidates.second#2",
+        "returning_try_else.__raise_79__#5",
         "returning_try_else.__return_0__#2"
       ],
       "display_name": "returning_try_else()",
@@ -10808,6 +10848,7 @@
     {
       "access": null,
       "dependencies": [
+        "guarded_try_else.__raise_83__#7",
         "guarded_try_else.__return_0__#4",
         "guarded_try_else.__return_1__#8",
         "return_candidates.first#1",
@@ -10830,6 +10871,7 @@
         "return_candidates.first#1",
         "return_candidates.manager#4",
         "return_candidates.second#2",
+        "suppressible_try_else.__raise_87__#7",
         "suppressible_try_else.__return_0__#4",
         "suppressible_try_else.__return_1__#8"
       ],

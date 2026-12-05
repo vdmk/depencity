@@ -106,7 +106,8 @@ and require scope classification.
 - A return with a value creates a synthetic `result` node carrying the returned
   expression's dependencies. Bare returns and possible function fallthrough
   create a `None` output.
-- Callable outputs include returned and yielded values. Intermediate
+- Callable outputs include returned and yielded values and explicit exceptional
+  exits. A resolved call depends on these possible outcomes. Intermediate
   expression results, including awaited values, stay within the scope where
   they are computed; effects are represented in the graph but are not callable
   outputs.

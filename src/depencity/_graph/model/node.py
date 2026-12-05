@@ -268,7 +268,7 @@ def _collect_callable_outputs(targets: list[Node]) -> list[Node | Scope]:
 def _is_callable_output(node: Node) -> bool:
     return (
         node.scope.kind is ScopeKind.FUNCTION
-        and node.output_type in (OutputType.RETURN, OutputType.YIELD)
+        and node.output_type in (OutputType.RETURN, OutputType.RAISE, OutputType.YIELD)
     )
 
 
