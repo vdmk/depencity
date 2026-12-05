@@ -102,7 +102,8 @@ incidental counter reduction; readability and actual dependencies matter.
 
 1. Run `uv version <version>` to bump the version in `pyproject.toml`, then run
    `uv run scripts/update_docs_links.py` to update documentation links.
-   Update `CHANGELOG.md` under the release version.
+   Update `CHANGELOG.md` under the release version. Start each changelog entry
+   with an imperative verb such as `Add`, `Fix`, or `Remove`.
 2. Run the development, test, and distribution checks in `CONTRIBUTING.md`.
    Run `uv run --locked scripts/check_security.py` again after the final commit.
    Ensure `dist/` contains only the new version's wheel and sdist.

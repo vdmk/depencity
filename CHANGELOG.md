@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Add explicit `raise` statements that can exit a function to its callable
+  outputs. Count paths ending at those statements in data-path metrics.
+
 ## 0.1.1
 
 - Add SLSA build provenance and PyPI publish attestations for the wheel and source distribution.
