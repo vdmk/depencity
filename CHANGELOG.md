@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.3
+
+- Add dependency edges from an `if` condition inside a loop to the operations
+  that its `continue` or `break` can skip. This fixes an undercount that gave
+  a loop with a `continue` guard fewer paths than an equivalent loop with an
+  `if` block. These guards also carry across `try`/`except` to later
+  operations in the same iteration.
+- Update the locked `filelock` dependency from 4.2.9 to 4.3.0 to address
+  known vulnerabilities in the development environment.
+
 ## 0.1.2
 
 - Add explicit `raise` statements that can exit a function to its callable

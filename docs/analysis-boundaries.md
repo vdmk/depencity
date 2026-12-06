@@ -301,6 +301,8 @@ Not evaluated:
 | `if enabled:`<br>&nbsp;&nbsp;&nbsp;&nbsp;`first()`<br>`else:`<br>&nbsp;&nbsp;&nbsp;&nbsp;`second()` | Both branches are included as equally possible. Both calls depend on the condition node; the model chooses neither branch and assigns no probabilities. |
 | `for item in range(100): action(item)` | Execution counts and loop-carried bindings; bodies use source order without iteration feedback. |
 | `while ready(): step()` | Results of `ready()`, iteration count, and termination. |
+| A conditional `continue` in `finally` overrides a `break` | The loop’s `else` may lack a dependency on that condition. |
+| An inner loop without a `break` always continues the outer loop in its `else` | An unreachable `return` after the inner loop may appear as a function output. |
 | `if flag: ...; if not flag: ...` | Correlations between separate conditions. |
 
 Fallback: keep possible source dependencies. Conditions express gating, not a
