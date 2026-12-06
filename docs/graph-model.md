@@ -165,6 +165,7 @@ and uncertainty propagate through re-exports without executing Python code.
 - **Branches and loops**: predicates, iterables, and binding updates contribute
   dependencies. Loop-body updates are conditional on iteration; zero-iteration
   fallthrough is retained, while loop-carried dependencies remain approximate.
+  When an `if` guards a `continue`, `break`, or `return` in a loop, a predicate edge connects the condition to each operation the exit can bypass.
   Conditional-expression branches share a condition dependency, so the graph
   does not distinguish the test's true and false outcomes.
 - **Exceptions and matching**: explicit exception expressions, handler types,

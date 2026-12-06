@@ -276,6 +276,9 @@ types.
 Supported:
 
 - Branch tests and loop/comprehension `for` clauses use condition nodes to gate body operations.
+- If an `if` exits the iteration early, the rest of the loop body depends on its condition.
+  A guarded `break` also influences the nearest loop’s `else` suite.
+  Guards on reachable loop returns can also influence operations after the loop.
 - Later `match` pattern expressions depend on prior case failure.
 - Later match clauses exclude earlier case-body bindings; pattern captures and guard writes remain possible.
 - Calls inside tests and iterables participate in graph paths through the
@@ -297,7 +300,6 @@ Not evaluated:
 | `if enabled:`<br>&nbsp;&nbsp;&nbsp;&nbsp;`first()`<br>`else:`<br>&nbsp;&nbsp;&nbsp;&nbsp;`second()` | Both branches are included as equally possible. Both calls depend on the condition node; the model chooses neither branch and assigns no probabilities. |
 | `for item in range(100): action(item)` | Execution counts and loop-carried bindings; bodies use source order without iteration feedback. |
 | `while ready(): step()` | Results of `ready()`, iteration count, and termination. |
-| `break` / `continue` | Exit effects on subsequent dependencies and binding visibility are not inferred. |
 | `if flag: ...; if not flag: ...` | Correlations between separate conditions. |
 
 Fallback: keep possible source dependencies. Conditions express gating, not a

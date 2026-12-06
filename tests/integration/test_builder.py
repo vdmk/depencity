@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from depencity import build, build_target, summarize, to_dot, to_json
+from depencity import build, build_target, profile, summarize, to_dot, to_json
 
 from .utils import (
     FIXTURES_ROOT,
@@ -206,3 +206,12 @@ def test_builder_rejects_invalid_python_fixture():
     assert {"exception": type(error.value).__name__} == json.loads(
         read_fixture("builder/invalid_syntax/expected_output.error.json")
     )
+
+
+def test_loop_guard_spellings_have_equal_expression_paths():
+    root = build_target(FIXTURES_ROOT / 'builder/loop_fallthrough/input.py')
+    counts = {
+        scope.name: profile(scope).graph__paths__expressions__count
+        for scope in root.walk_scopes() if scope.name in {'positive', 'implicit', 'explicit'}
+    }
+    assert counts['positive'] == counts['implicit'] == counts['explicit']

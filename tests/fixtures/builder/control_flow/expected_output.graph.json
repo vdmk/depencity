@@ -946,6 +946,32 @@
       "is_callee": false,
       "is_variable_read": false,
       "read_contribution_count": 0,
+      "source": "main.__cond_17__#28",
+      "target": "main.__op_18__#29"
+    },
+    {
+      "access": "read",
+      "callable_read_count": 0,
+      "count": 1,
+      "edge_type": "predicate",
+      "is_call_argument": false,
+      "is_callable_read": false,
+      "is_callee": false,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "main.__cond_17__#28",
+      "target": "main.total#30"
+    },
+    {
+      "access": "read",
+      "callable_read_count": 0,
+      "count": 1,
+      "edge_type": "predicate",
+      "is_call_argument": false,
+      "is_callable_read": false,
+      "is_callee": false,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
       "source": "main.__cond_1__#4",
       "target": "main.__cond_3__#7"
     },
@@ -1754,6 +1780,32 @@
       "read_contribution_count": 0,
       "source": "main.__cond_6__#12",
       "target": "main.total#20"
+    },
+    {
+      "access": "read",
+      "callable_read_count": 0,
+      "count": 1,
+      "edge_type": "predicate",
+      "is_call_argument": false,
+      "is_callable_read": false,
+      "is_callee": false,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "main.__cond_9__#16",
+      "target": "main.__op_10__#17"
+    },
+    {
+      "access": "read",
+      "callable_read_count": 0,
+      "count": 1,
+      "edge_type": "predicate",
+      "is_call_argument": false,
+      "is_callable_read": false,
+      "is_callee": false,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "main.__cond_9__#16",
+      "target": "main.total#18"
     },
     {
       "access": "read",
@@ -3859,6 +3911,19 @@
       "is_variable_read": false,
       "read_contribution_count": 0,
       "source": "skipped_delete.__cond_79__#8",
+      "target": "skipped_delete.__delete_value_80__#10"
+    },
+    {
+      "access": "read",
+      "callable_read_count": 0,
+      "count": 1,
+      "edge_type": "predicate",
+      "is_call_argument": false,
+      "is_callable_read": false,
+      "is_callee": false,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "skipped_delete.__cond_79__#8",
       "target": "skipped_delete.value#9"
     },
     {
@@ -4151,6 +4216,19 @@
       "access": "read",
       "callable_read_count": 0,
       "count": 1,
+      "edge_type": "predicate",
+      "is_call_argument": false,
+      "is_callable_read": false,
+      "is_callee": false,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "skipped_write.__cond_73__#8",
+      "target": "skipped_write.value#9"
+    },
+    {
+      "access": "read",
+      "callable_read_count": 0,
+      "count": 1,
       "edge_type": "data",
       "is_call_argument": false,
       "is_callable_read": false,
@@ -4405,6 +4483,19 @@
       "is_variable_read": false,
       "read_contribution_count": 0,
       "source": "stopped_write.__cond_74__#5",
+      "target": "stopped_write.value#9"
+    },
+    {
+      "access": "read",
+      "callable_read_count": 0,
+      "count": 1,
+      "edge_type": "predicate",
+      "is_call_argument": false,
+      "is_callable_read": false,
+      "is_callee": false,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "stopped_write.__cond_76__#8",
       "target": "stopped_write.value#9"
     },
     {
@@ -4847,6 +4938,7 @@
       "access": null,
       "dependencies": [
         "main.__cond_6__#12",
+        "main.__cond_9__#16",
         "main.item#14",
         "main.total#2",
         "main.total#5",
@@ -4868,6 +4960,7 @@
       "access": "write",
       "dependencies": [
         "main.__cond_6__#12",
+        "main.__cond_9__#16",
         "main.__op_10__#17"
       ],
       "display_name": "total v5",
@@ -5048,6 +5141,7 @@
       "access": null,
       "dependencies": [
         "main.__cond_14__#24",
+        "main.__cond_17__#28",
         "main.total#18",
         "main.total#2",
         "main.total#20",
@@ -5070,6 +5164,7 @@
       "access": "write",
       "dependencies": [
         "main.__cond_14__#24",
+        "main.__cond_17__#28",
         "main.__op_18__#29"
       ],
       "display_name": "total v7",
@@ -6698,6 +6793,7 @@
       "access": "write",
       "dependencies": [
         "skipped_write.__cond_71__#5",
+        "skipped_write.__cond_73__#8",
         "skipped_write.replacement#3"
       ],
       "display_name": "value v2",
@@ -6939,6 +7035,7 @@
       "access": "write",
       "dependencies": [
         "stopped_write.__cond_74__#5",
+        "stopped_write.__cond_76__#8",
         "stopped_write.replacement#3"
       ],
       "display_name": "value v2",
@@ -7197,6 +7294,7 @@
       "access": "write",
       "dependencies": [
         "skipped_delete.__cond_77__#5",
+        "skipped_delete.__cond_79__#8",
         "skipped_delete.value#4",
         "skipped_delete.value#9"
       ],

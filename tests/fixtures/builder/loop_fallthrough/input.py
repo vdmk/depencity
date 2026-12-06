@@ -47,3 +47,75 @@ def while_carried_binding(initial, replacement):
         consume(value)
         value = replacement
     return value
+
+
+def positive(items, result):
+    for item in items:
+        if item.kind == 1:
+            result[item.path()] = item
+
+
+def implicit(items, result):
+    for item in items:
+        if item.kind != 1:
+            continue
+        result[item.path()] = item
+
+
+def explicit(items, result):
+    for item in items:
+        if item.kind != 1:
+            continue
+        else:
+            result[item.path()] = item
+
+
+def nested(items):
+    for item in items:
+        if a(item):
+            if b(item):
+                continue
+            prepare(item)
+        use(item)
+
+
+def loop_boundary(groups):
+    for items in groups:
+        for item in items:
+            if skip(item):
+                continue
+            use(item)
+        finish(items)
+
+
+def rejoin(flag):
+    if flag:
+        prepare()
+    use()
+
+
+def return_guard(flag):
+    if flag:
+        return
+    use()
+
+
+def loop_return(items):
+    for item in items:
+        if stop(item):
+            return
+        use(item)
+    finish()
+
+
+def managed_exits(items, manager):
+    for item in items:
+        if skip(item):
+            with manager:
+                continue
+        if stop(item):
+            with manager:
+                break
+        use(item)
+    else:
+        finish()

@@ -3417,6 +3417,19 @@
       "is_variable_read": false,
       "read_contribution_count": 0,
       "source": "imported_callable_aliases.entry.iterated.__cond_18__#0",
+      "target": "imported_callable_aliases.entry.iterated.__return_1__#5"
+    },
+    {
+      "access": "read",
+      "callable_read_count": 0,
+      "count": 1,
+      "edge_type": "predicate",
+      "is_call_argument": false,
+      "is_callable_read": false,
+      "is_callee": false,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "imported_callable_aliases.entry.iterated.__cond_18__#0",
       "target": "imported_callable_aliases.entry.iterated.alias#2"
     },
     {
@@ -3522,6 +3535,19 @@
       "read_contribution_count": 0,
       "source": "imported_callable_aliases.entry.iterated_external.__cond_23__#0",
       "target": "imported_callable_aliases.entry.iterated_external.__return_0__#4"
+    },
+    {
+      "access": "read",
+      "callable_read_count": 0,
+      "count": 1,
+      "edge_type": "predicate",
+      "is_call_argument": false,
+      "is_callable_read": false,
+      "is_callee": false,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "imported_callable_aliases.entry.iterated_external.__cond_23__#0",
+      "target": "imported_callable_aliases.entry.iterated_external.__return_1__#5"
     },
     {
       "access": "read",
@@ -9723,7 +9749,9 @@
     },
     {
       "access": null,
-      "dependencies": [],
+      "dependencies": [
+        "imported_callable_aliases.entry.iterated.__cond_18__#0"
+      ],
       "display_name": "return None (implicit)",
       "id": "imported_callable_aliases.entry.iterated.__return_1__#5",
       "is_class_attribute": false,
@@ -9931,7 +9959,9 @@
     },
     {
       "access": null,
-      "dependencies": [],
+      "dependencies": [
+        "imported_callable_aliases.entry.iterated_external.__cond_23__#0"
+      ],
       "display_name": "return None (implicit)",
       "id": "imported_callable_aliases.entry.iterated_external.__return_1__#5",
       "is_class_attribute": false,

@@ -1610,6 +1610,19 @@
       "is_variable_read": false,
       "read_contribution_count": 0,
       "source": "constructor_receiver_identity.entry.iterate_class.__cond_56__#0",
+      "target": "constructor_receiver_identity.entry.iterate_class.__return_1__#5"
+    },
+    {
+      "access": "read",
+      "callable_read_count": 0,
+      "count": 1,
+      "edge_type": "predicate",
+      "is_call_argument": false,
+      "is_callable_read": false,
+      "is_callee": false,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "constructor_receiver_identity.entry.iterate_class.__cond_56__#0",
       "target": "constructor_receiver_identity.entry.iterate_class.action#2"
     },
     {
@@ -6211,7 +6224,9 @@
     },
     {
       "access": null,
-      "dependencies": [],
+      "dependencies": [
+        "constructor_receiver_identity.entry.iterate_class.__cond_56__#0"
+      ],
       "display_name": "return None (implicit)",
       "id": "constructor_receiver_identity.entry.iterate_class.__return_1__#5",
       "is_class_attribute": false,

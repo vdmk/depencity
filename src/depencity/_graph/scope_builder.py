@@ -209,6 +209,7 @@ class ScopeBuilder(ast.NodeVisitor):
         self._counter = 0
         self._return_counters: dict[int, int] = {}
         self._condition_stack: list[NodeRecord] = []
+        self._break_predicates: list[tuple[NodeRecord, ...]] = []
         self._branch_context: frozenset[tuple[NodeRecord, bool]] = frozenset()
         self._binding_environment: BindingEnvironment | None = None
         self._interrupted_scopes: frozenset[ScopeRecord] = frozenset()
@@ -591,8 +592,7 @@ class ScopeBuilder(ast.NodeVisitor):
 
     def visit_While(self, node: ast.While):
         condition = self._capture_condition(node.test)
-        self._visit_in_condition(condition, node.body)
-        self._visit_in_condition(condition, node.orelse)
+        self._visit_loop_suites(condition, node)
 
     def visit_For(self, node: ast.For):
         self._visit_for(node)
@@ -632,13 +632,55 @@ class ScopeBuilder(ast.NodeVisitor):
             target_bindings = self._assign_iteration_target(
                 node.target, node.iter, iter_dependencies, span=self._span(node),
             )
-            self._condition_stack = base_conditions
-            self._visit_in_condition(condition, node.body)
         finally:
             self._condition_stack = base_conditions
-        for binding in target_bindings:
+        self._visit_loop_suites(condition, node, target_bindings)
+
+    def _visit_loop_suites(
+        self, condition: NodeRecord, node: ast.For | ast.AsyncFor | ast.While,
+        target_bindings: list[NodeRecord] | None = None,
+    ) -> None:
+        output_start = len(self.current.outputs)
+        outer_breaks = self._break_predicates
+        self._break_predicates = []
+        try:
+            self._visit_in_condition(condition, node.body)
+            break_guards = dict.fromkeys(guard for path in self._break_predicates for guard in path)
+        finally:
+            # A break in this loop's else targets the enclosing loop.
+            self._break_predicates = outer_breaks
+        for binding in target_bindings or ():
             binding.binding_uncertainty_start = len(self.current.nodes)
-        self._visit_in_condition(condition, node.orelse)
+
+        return_guards = dict.fromkeys(
+            predicate
+            for output in self.current.outputs[output_start:]
+            if output.output_type == OutputType.RETURN
+            for predicate in output.predicates
+        )
+        base = self._condition_stack
+        bypass_guards = return_guards | break_guards
+        self._condition_stack = [
+            *base, *(guard for guard in bypass_guards if guard is not condition and guard not in base)
+        ]
+        else_output_start = len(self.current.outputs)
+        try:
+            else_guards = self._visit_in_condition(condition, node.orelse)
+        finally:
+            self._condition_stack = base
+
+        # A break normally rejoins after the else. If the else itself can
+        # bypass that join, taking the break can determine whether it is reached.
+        join_guards = return_guards | dict.fromkeys(else_guards)
+        if else_guards or self._suite_always_exits(node.orelse):
+            join_guards.update(break_guards)
+        for output in self.current.outputs[else_output_start:]:
+            if output.output_type == OutputType.RETURN:
+                join_guards.update(dict.fromkeys(output.predicates))
+        self._condition_stack.extend(guard for guard in join_guards if guard not in base)
+
+    def visit_Break(self, node: ast.Break):
+        self._break_predicates.append(tuple(self._condition_stack))
 
     def visit_Try(self, node: ast.Try | ast.TryStar):
         saved_interruptions = self._interrupted_scopes
@@ -646,6 +688,7 @@ class ScopeBuilder(ast.NodeVisitor):
         enclosing_conditions = list(self._condition_stack)
         body_start, type_event_starts = self._capture_binding_checkpoint()
         output_start = len(self.current.outputs)
+        break_start = len(self._break_predicates)
         child_start = len(self.current.children)
         saved_environment = self._binding_environment
         self._visit_statements(node.body)
@@ -732,6 +775,7 @@ class ScopeBuilder(ast.NodeVisitor):
             self._binding_environment = saved_environment
         if node.orelse and exception_condition is not None:
             self._condition_stack = [*enclosing_conditions, *body_conditions]
+            else_break_start = len(self._break_predicates)
             else_output_start = len(self.current.outputs)
             saved_branches = self._branch_context
             self._binding_environment = successful_body_environment.advance(len(self.current.nodes))
@@ -742,6 +786,7 @@ class ScopeBuilder(ast.NodeVisitor):
                 self._binding_environment = saved_environment
                 self._branch_context = saved_branches
             if self._suite_always_exits(node.body):
+                del self._break_predicates[else_break_start:]
                 self.current.outputs[else_output_start:] = [
                     output for output in self.current.outputs[else_output_start:]
                     if output.output_type not in (OutputType.RETURN, OutputType.RAISE)
@@ -753,6 +798,7 @@ class ScopeBuilder(ast.NodeVisitor):
         )
         self._preserve_interrupted_bindings(body_start, type_event_starts, type_join)
         self._condition_stack = list(enclosing_conditions)
+        final_break_start = len(self._break_predicates)
         final_output_start = len(self.current.outputs)
         self._interrupted_scopes = saved_interruptions
         self._visit_statements(node.finalbody)
@@ -760,6 +806,7 @@ class ScopeBuilder(ast.NodeVisitor):
         if not node.handlers and not exits and not self._suite_always_exits(node.body):
             self._condition_stack.extend(body_conditions)
         if exits:
+            del self._break_predicates[break_start:final_break_start]
             # A final exit overrides pending returns, but values yielded
             # before entering finally have already been emitted.
             self.current.outputs[output_start:final_output_start] = [
@@ -788,7 +835,7 @@ class ScopeBuilder(ast.NodeVisitor):
     @staticmethod
     def _suite_always_exits(statements: list[ast.stmt]) -> bool:
         for statement in statements:
-            if isinstance(statement, (ast.Return, ast.Raise)):
+            if isinstance(statement, (ast.Return, ast.Raise, ast.Continue, ast.Break)):
                 return True
             if isinstance(statement, ast.If) and statement.orelse:
                 if (
@@ -816,12 +863,12 @@ class ScopeBuilder(ast.NodeVisitor):
                 target = statement.items[0].optional_vars
                 if target is not None and not isinstance(target, ast.Name):
                     continue
-                if ScopeBuilder._suite_always_returns(statement.body):
+                if ScopeBuilder._exits_without_raising(statement.body):
                     return True
         return False
 
     @staticmethod
-    def _suite_always_returns(statements: list[ast.stmt]) -> bool:
+    def _exits_without_raising(statements: list[ast.stmt]) -> bool:
         potentially_raising_statements = (
             ast.Assert,
             ast.AsyncFor,
@@ -868,12 +915,12 @@ class ScopeBuilder(ast.NodeVisitor):
                 for node in ast.walk(statement)
             ):
                 return False
-            if isinstance(statement, ast.Return):
+            if isinstance(statement, (ast.Return, ast.Continue, ast.Break)):
                 return True
             if isinstance(statement, ast.If):
                 if statement.orelse and (
-                    ScopeBuilder._suite_always_returns(statement.body)
-                    and ScopeBuilder._suite_always_returns(statement.orelse)
+                    ScopeBuilder._exits_without_raising(statement.body)
+                    and ScopeBuilder._exits_without_raising(statement.orelse)
                 ):
                     return True
         return False
@@ -1107,6 +1154,7 @@ class ScopeBuilder(ast.NodeVisitor):
             entry_conditions = set(self._condition_stack)
             binding_start = len(self.current.nodes)
             output_start = len(self.current.outputs)
+            break_start = len(self._break_predicates)
             self.visit(statement)
             for binding in self.current.nodes[binding_start:]:
                 if binding.binding is None:
@@ -1116,6 +1164,7 @@ class ScopeBuilder(ast.NodeVisitor):
                     if predicate not in entry_conditions
                 ]
             if exited:
+                del self._break_predicates[break_start:]
                 # Keep written operations and generator identity, but do not
                 # supply an unreachable return or raise to callers.
                 self.current.outputs[output_start:] = [

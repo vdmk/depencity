@@ -1415,6 +1415,19 @@
       "is_variable_read": false,
       "read_contribution_count": 0,
       "source": "iterated_builtin.__cond_20__#0",
+      "target": "iterated_builtin.__return_1__#5"
+    },
+    {
+      "access": "read",
+      "callable_read_count": 0,
+      "count": 1,
+      "edge_type": "predicate",
+      "is_call_argument": false,
+      "is_callable_read": false,
+      "is_callee": false,
+      "is_variable_read": false,
+      "read_contribution_count": 0,
+      "source": "iterated_builtin.__cond_20__#0",
       "target": "iterated_builtin.alias#2"
     },
     {
@@ -4318,7 +4331,9 @@
     },
     {
       "access": null,
-      "dependencies": [],
+      "dependencies": [
+        "iterated_builtin.__cond_20__#0"
+      ],
       "display_name": "return None (implicit)",
       "id": "iterated_builtin.__return_1__#5",
       "is_class_attribute": false,

@@ -39,3 +39,38 @@ def while_else(flag, old):
     else:
         value = exhausted
     return value
+
+
+def break_and_rejoin(items):
+    for item in items:
+        if stop(item):
+            break
+        process(item)
+    else:
+        exhausted()
+    finish()
+
+
+async def nested_loops(groups):
+    for group in groups:
+        async for item in group:
+            if skip_group(item):
+                break
+        else:
+            if stop(group):
+                break
+        complete_group()
+    else:
+        exhausted()
+    finish()
+
+
+def overridden_break(items):
+    for item in items:
+        try:
+            if stop(item):
+                break
+        finally:
+            continue
+    else:
+        exhausted()
