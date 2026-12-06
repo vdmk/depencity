@@ -119,3 +119,56 @@ def managed_exits(items, manager):
         use(item)
     else:
         finish()
+
+
+def handled_continue(items):
+    for item in items:
+        try:
+            if skip(item):
+                continue
+        except ValueError:
+            recover()
+        finally:
+            cleanup()
+        use(item)
+    finish()
+
+
+def handled_break(items):
+    for item in items:
+        try:
+            if stop(item):
+                break
+        except ValueError:
+            recover()
+        finally:
+            cleanup()
+        use(item)
+    finish()
+
+
+def handled_two_continues(items):
+    for item in items:
+        try:
+            if skip(item):
+                continue
+            else:
+                continue
+        except ValueError:
+            recover()
+        use(item)
+
+
+def loop_exits_in_handler_and_else(items):
+    for item in items:
+        try:
+            prepare(item)
+        except ValueError:
+            if stop(item):
+                break
+        else:
+            if done(item):
+                continue
+        finally:
+            cleanup()
+        use(item)

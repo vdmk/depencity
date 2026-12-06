@@ -209,6 +209,7 @@ class ScopeBuilder(ast.NodeVisitor):
         self._counter = 0
         self._return_counters: dict[int, int] = {}
         self._condition_stack: list[NodeRecord] = []
+        self._continue_predicates: list[tuple[NodeRecord, ...]] = []
         self._break_predicates: list[tuple[NodeRecord, ...]] = []
         self._branch_context: frozenset[tuple[NodeRecord, bool]] = frozenset()
         self._binding_environment: BindingEnvironment | None = None
@@ -641,6 +642,8 @@ class ScopeBuilder(ast.NodeVisitor):
         target_bindings: list[NodeRecord] | None = None,
     ) -> None:
         output_start = len(self.current.outputs)
+        outer_continues = self._continue_predicates
+        self._continue_predicates = []
         outer_breaks = self._break_predicates
         self._break_predicates = []
         try:
@@ -648,6 +651,7 @@ class ScopeBuilder(ast.NodeVisitor):
             break_guards = dict.fromkeys(guard for path in self._break_predicates for guard in path)
         finally:
             # A break in this loop's else targets the enclosing loop.
+            self._continue_predicates = outer_continues
             self._break_predicates = outer_breaks
         for binding in target_bindings or ():
             binding.binding_uncertainty_start = len(self.current.nodes)
@@ -679,6 +683,9 @@ class ScopeBuilder(ast.NodeVisitor):
                 join_guards.update(dict.fromkeys(output.predicates))
         self._condition_stack.extend(guard for guard in join_guards if guard not in base)
 
+    def visit_Continue(self, node: ast.Continue):
+        self._continue_predicates.append(tuple(self._condition_stack))
+
     def visit_Break(self, node: ast.Break):
         self._break_predicates.append(tuple(self._condition_stack))
 
@@ -689,6 +696,7 @@ class ScopeBuilder(ast.NodeVisitor):
         body_start, type_event_starts = self._capture_binding_checkpoint()
         output_start = len(self.current.outputs)
         break_start = len(self._break_predicates)
+        continue_start = len(self._continue_predicates)
         child_start = len(self.current.children)
         saved_environment = self._binding_environment
         self._visit_statements(node.body)
@@ -702,6 +710,7 @@ class ScopeBuilder(ast.NodeVisitor):
         ):
             assert record.reference is not None
             body_dependencies.append(record.reference)
+        loop_exit_guards: list[NodeRecord] = []
         exception_condition = None
         if node.handlers:
             self.current.outputs[output_start:] = [
@@ -713,6 +722,10 @@ class ScopeBuilder(ast.NodeVisitor):
                 body_dependencies, span=self._span(node), display_name='exception',
             )
             assert exception_condition.reference is not None
+            loop_exit_guards = self._join_loop_exit_guards(
+                break_start, continue_start, body_conditions,
+                exception_condition, self._suite_always_exits(node.body),
+            )
             self._preserve_interrupted_bindings(
                 body_start, type_event_starts,
                 (node.handlers[0].lineno, node.handlers[0].col_offset),
@@ -763,8 +776,13 @@ class ScopeBuilder(ast.NodeVisitor):
                 dispatch_environment = self._capture_bindings()
                 if isinstance(node, ast.Try):
                     self._branch_context |= {(condition, True)}
+                handler_break_start = len(self._break_predicates)
+                handler_continue_start = len(self._continue_predicates)
                 try:
-                    self._visit_exception_handler(handler, condition)
+                    nested = self._visit_exception_handler(handler, condition)
+                    loop_exit_guards.extend(self._join_loop_exit_guards(
+                        handler_break_start, handler_continue_start, nested, condition, True,
+                    ))
                 finally:
                     self._branch_context = base_branches
                 if isinstance(node, ast.Try):
@@ -775,22 +793,28 @@ class ScopeBuilder(ast.NodeVisitor):
             self._binding_environment = saved_environment
         if node.orelse and exception_condition is not None:
             self._condition_stack = [*enclosing_conditions, *body_conditions]
+            else_continue_start = len(self._continue_predicates)
             else_break_start = len(self._break_predicates)
             else_output_start = len(self.current.outputs)
             saved_branches = self._branch_context
             self._binding_environment = successful_body_environment.advance(len(self.current.nodes))
             self._branch_context |= {(exception_condition, False)}
             try:
-                self._visit_in_condition(exception_condition, node.orelse)
+                nested = self._visit_in_condition(exception_condition, node.orelse)
             finally:
                 self._binding_environment = saved_environment
                 self._branch_context = saved_branches
             if self._suite_always_exits(node.body):
+                del self._continue_predicates[else_continue_start:]
                 del self._break_predicates[else_break_start:]
                 self.current.outputs[else_output_start:] = [
                     output for output in self.current.outputs[else_output_start:]
                     if output.output_type not in (OutputType.RETURN, OutputType.RAISE)
                 ]
+            else:
+                loop_exit_guards.extend(self._join_loop_exit_guards(
+                    else_break_start, else_continue_start, nested, exception_condition, True,
+                ))
         assert node.end_lineno is not None and node.end_col_offset is not None
         type_join = (
             (node.finalbody[0].lineno, node.finalbody[0].col_offset)
@@ -798,6 +822,7 @@ class ScopeBuilder(ast.NodeVisitor):
         )
         self._preserve_interrupted_bindings(body_start, type_event_starts, type_join)
         self._condition_stack = list(enclosing_conditions)
+        final_continue_start = len(self._continue_predicates)
         final_break_start = len(self._break_predicates)
         final_output_start = len(self.current.outputs)
         self._interrupted_scopes = saved_interruptions
@@ -805,7 +830,12 @@ class ScopeBuilder(ast.NodeVisitor):
         exits = self._suite_always_exits(node.finalbody)
         if not node.handlers and not exits and not self._suite_always_exits(node.body):
             self._condition_stack.extend(body_conditions)
+        elif loop_exit_guards and not exits and not self._suite_always_exits([node]):
+            self._condition_stack.extend(
+                guard for guard in loop_exit_guards if guard not in self._condition_stack
+            )
         if exits:
+            del self._continue_predicates[continue_start:final_continue_start]
             del self._break_predicates[break_start:final_break_start]
             # A final exit overrides pending returns, but values yielded
             # before entering finally have already been emitted.
@@ -817,6 +847,19 @@ class ScopeBuilder(ast.NodeVisitor):
 
 
     visit_TryStar = visit_Try
+
+    def _join_loop_exit_guards(
+        self, break_start: int, continue_start: int, fallthrough: list[NodeRecord],
+        dispatch: NodeRecord, include_dispatch: bool,
+    ) -> list[NodeRecord]:
+        paths = [*self._break_predicates[break_start:], *self._continue_predicates[continue_start:]]
+        if not paths:
+            return []
+        predicates = {guard for path in paths for guard in path}
+        guards = [guard for guard in fallthrough if guard in predicates]
+        if include_dispatch:
+            guards.append(dispatch)
+        return guards
 
     @staticmethod
     def _collect_try_computations(
@@ -993,7 +1036,7 @@ class ScopeBuilder(ast.NodeVisitor):
 
     def _visit_exception_handler(
         self, node: ast.ExceptHandler, condition: NodeRecord,
-    ) -> None:
+    ) -> list[NodeRecord]:
         body_start, type_event_starts = self._capture_binding_checkpoint()
         if node.name:
             binding_start = len(self.current.bindings.get(node.name, []))
@@ -1002,7 +1045,7 @@ class ScopeBuilder(ast.NodeVisitor):
             binding.predicates.append(condition)
             binding.binding_conditions.clear()
         try:
-            self._visit_in_condition(condition, node.body)
+            return self._visit_in_condition(condition, node.body)
         finally:
             assert node.end_lineno is not None and node.end_col_offset is not None
             self._preserve_interrupted_bindings(
@@ -1155,6 +1198,7 @@ class ScopeBuilder(ast.NodeVisitor):
             binding_start = len(self.current.nodes)
             output_start = len(self.current.outputs)
             break_start = len(self._break_predicates)
+            continue_start = len(self._continue_predicates)
             self.visit(statement)
             for binding in self.current.nodes[binding_start:]:
                 if binding.binding is None:
@@ -1164,6 +1208,7 @@ class ScopeBuilder(ast.NodeVisitor):
                     if predicate not in entry_conditions
                 ]
             if exited:
+                del self._continue_predicates[continue_start:]
                 del self._break_predicates[break_start:]
                 # Keep written operations and generator identity, but do not
                 # supply an unreachable return or raise to callers.

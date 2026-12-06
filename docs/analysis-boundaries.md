@@ -95,7 +95,8 @@ Supported:
   Ordinary `except` type checks and bodies exclude earlier handler-body name bindings;
   `except*` checks may use them.
   Body fallthrough guards do not gate dispatch or `finally`. Plain `try`/`finally`
-  restores them afterward; handled `try` and `with` do not propagate them outward.
+  restores them afterward. Handled `try` keeps body guards local except for
+  loop exits (`break` and `continue`). A `with` keeps body guards local.
 - Direct `return` and `raise` establish an exit.
 - Explicit raises in functions can supply exceptional callable outputs. Raises
   inside a protected `try` body feed local dispatch. Raises in handlers can
@@ -277,7 +278,7 @@ Supported:
 
 - Branch tests and loop/comprehension `for` clauses use condition nodes to gate body operations.
 - If an `if` exits the iteration early, the rest of the loop body depends on its condition.
-  A guarded `break` also influences the nearest loop’s `else` suite.
+  A guarded `break` can also determine whether the `else` suite of the loop it exits runs.
   Guards on reachable loop returns can also influence operations after the loop.
 - Later `match` pattern expressions depend on prior case failure.
 - Later match clauses exclude earlier case-body bindings; pattern captures and guard writes remain possible.
